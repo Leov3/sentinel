@@ -8,8 +8,10 @@ const demoPhotos = [
   "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=88",
 ];
 const complementaryColor = (hex) => `#${(0xffffff - Number.parseInt(hex.slice(1), 16)).toString(16).padStart(6, "0")}`;
+const modeFromPath = () => ({ "/reloj": "reloj", "/widget": "widgets", "/foto": "fotos" })[window.location.pathname.replace(/\/$/, "")] || null;
 
 function App() {
+  const forcedMode = modeFromPath();
   const [cameraUrl, setCameraUrl] = useState(() => localStorage.getItem("sentinel-camera") || demoCamera);
   const [inputUrl, setInputUrl] = useState(cameraUrl);
   const [cameraName, setCameraName] = useState("Rack principal");
@@ -17,7 +19,7 @@ function App() {
   const [date, setDate] = useState(new Date());
   const [imageError, setImageError] = useState(false);
   const [screen, setScreen] = useState("standby");
-  const [mode, setMode] = useState("reloj");
+  const [mode, setMode] = useState(forcedMode || "reloj");
   const [accent, setAccent] = useState("#1688ff");
   const [showSeconds, setShowSeconds] = useState(true);
   const [use24Hour, setUse24Hour] = useState(true);
@@ -54,7 +56,7 @@ function App() {
           setCameraUrl(settings.cameraUrl);
           setInputUrl(settings.cameraUrl);
         }
-        if (settings.mode) setMode(settings.mode);
+        if (!forcedMode && settings.mode) setMode(settings.mode);
         if (settings.accent) setAccent(settings.accent);
         if (typeof settings.showSeconds === "boolean") setShowSeconds(settings.showSeconds);
         if (typeof settings.use24Hour === "boolean") setUse24Hour(settings.use24Hour);
